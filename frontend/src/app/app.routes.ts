@@ -1,0 +1,57 @@
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { applicantGuard, permissionGuard, staffGuard } from './core/guards';
+import { SessionService } from './core/session.service';
+import { landingFor } from './admin/admin-shell.component';
+
+export const routes: Routes = [
+  { path: '', title: 'Open a Trading + Demat account · Doritech', loadComponent: () => import('./onboarding/landing.component').then(m => m.LandingComponent) },
+  { path: 'start', title: 'Verify mobile · Doritech', loadComponent: () => import('./onboarding/start.component').then(m => m.StartComponent) },
+  { path: 'resume', title: 'Resume application · Doritech', data: { resume: true }, loadComponent: () => import('./onboarding/start.component').then(m => m.StartComponent) },
+  { path: 'session-expired', title: 'Session timed out · Doritech', loadComponent: () => import('./onboarding/redirect-pages.component').then(m => m.SessionExpiredComponent) },
+  { path: 'application', title: 'Your application · Doritech', canActivate: [applicantGuard], loadComponent: () => import('./onboarding/journey.component').then(m => m.JourneyComponent) },
+  { path: 'application/:stepParam', title: 'Your application · Doritech', canActivate: [applicantGuard], loadComponent: () => import('./onboarding/journey.component').then(m => m.JourneyComponent) },
+  { path: 'digilocker/callback', title: 'DigiLocker · Doritech', canActivate: [applicantGuard], loadComponent: () => import('./onboarding/redirect-pages.component').then(m => m.DigiLockerCallbackComponent) },
+  { path: 'esign/return', title: 'e-Sign · Doritech', canActivate: [applicantGuard], loadComponent: () => import('./onboarding/redirect-pages.component').then(m => m.EsignReturnComponent) },
+  { path: 'm/kyc', title: 'Aadhaar KYC on your phone · Doritech', loadComponent: () => import('./onboarding/phone-kyc.component').then(m => m.PhoneKycComponent) },
+  { path: 'invite/:token', title: 'Complete your KYC · Doritech', loadComponent: () => import('./onboarding/invitee.component').then(m => m.InviteLandingComponent) },
+  { path: 'invitee', title: 'Your KYC · Doritech', canActivate: [applicantGuard], loadComponent: () => import('./onboarding/invitee.component').then(m => m.InviteeComponent) },
+  { path: 'mock/digilocker', title: 'Mock DigiLocker', loadComponent: () => import('./onboarding/mock-provider-pages.component').then(m => m.MockDigiLockerComponent) },
+  { path: 'mock/esign', title: 'Mock e-Sign', loadComponent: () => import('./onboarding/mock-provider-pages.component').then(m => m.MockEsignComponent) },
+  { path: 'admin/login', title: 'Staff sign-in · Doritech Ops', loadComponent: () => import('./admin/admin-shell.component').then(m => m.AdminLoginComponent) },
+  {
+    path: 'admin', canActivate: [staffGuard], loadComponent: () => import('./admin/admin-shell.component').then(m => m.AdminShellComponent),
+    children: [
+      { path: '', pathMatch: 'full', canActivate: [() => inject(Router).createUrlTree([landingFor(inject(SessionService).admin())])], children: [] },
+      { path: 'board', title: 'Live Board · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['DASHBOARD_VIEW'] }, loadComponent: () => import('./admin/live-board.component').then(m => m.LiveBoardComponent) },
+      { path: 'applications', title: 'Applications · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['APPLICATION_VIEW'] }, loadComponent: () => import('./admin/applications.component').then(m => m.ApplicationsComponent) },
+      { path: 'applications/:id', title: 'Applicant 360 · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['APPLICATION_VIEW'] }, loadComponent: () => import('./admin/applications.component').then(m => m.Applicant360Component) },
+      { path: 'analytics', title: 'Funnel & Analytics · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['ANALYTICS_VIEW', 'DASHBOARD_VIEW'] }, loadComponent: () => import('./admin/ops-screens.component').then(m => m.AnalyticsComponent) },
+      { path: 'alerts', title: 'SLA Alerts · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['DASHBOARD_VIEW'] }, loadComponent: () => import('./admin/ops-screens.component').then(m => m.AlertsComponent) },
+      { path: 'reviews', title: 'Review Queue · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['REVIEW_MAKE', 'REVIEW_CHECK', 'APPLICATION_VIEW'] }, loadComponent: () => import('./admin/ops-screens.component').then(m => m.ReviewsComponent) },
+      { path: 'reviews/:id', title: 'Review · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['REVIEW_MAKE', 'REVIEW_CHECK', 'APPLICATION_VIEW'] }, loadComponent: () => import('./admin/ops-screens.component').then(m => m.ReviewDetailComponent) },
+      { path: 'jobs', title: 'Backoffice Jobs · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['JOB_VIEW'] }, loadComponent: () => import('./admin/ops-screens.component').then(m => m.JobsComponent) },
+      { path: 'support', title: 'Help requests · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['APPLICATION_NUDGE', 'APPLICATION_VIEW'] }, loadComponent: () => import('./admin/ops-screens.component').then(m => m.SupportComponent) },
+      { path: 'reports', title: 'Reports · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['REPORT_EXPORT'] }, loadComponent: () => import('./admin/ops-screens.component').then(m => m.ReportsComponent) },
+      { path: 'config', title: 'Configuration · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['CONFIG_VIEW'] }, loadComponent: () => import('./admin/admin-config.component').then(m => m.ConfigComponent) },
+      { path: 'users', title: 'Users & Roles · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['USER_MANAGE'] }, loadComponent: () => import('./admin/admin-config.component').then(m => m.UsersComponent) },
+      { path: 'backoffice-export', title: 'Trading back office · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['BACKOFFICE_EXPORT'] }, loadComponent: () => import('./admin/backoffice-export.component').then(m => m.BackofficeExportComponent) },
+      { path: 'dev-tools', title: 'Developer tools · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['DEV_PURGE'] }, loadComponent: () => import('./admin/dev-tools.component').then(m => m.DevToolsComponent) },
+      { path: 'kra-districts', title: 'KRA district master · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['CODE_MASTER_VIEW'] }, loadComponent: () => import('./admin/kra-districts.component').then(m => m.KraDistrictsComponent) },
+      { path: 'code-masters', title: 'Code masters · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['CODE_MASTER_VIEW'] }, loadComponent: () => import('./admin/code-masters.component').then(m => m.CodeMastersComponent) },
+      { path: 'pdf-templates', title: 'PDF templates · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['PDF_TEMPLATE_VIEW'] }, loadComponent: () => import('./admin/pdf-templates.component').then(m => m.PdfTemplatesComponent) },
+      { path: 'pdf-templates/:id', title: 'PDF designer · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['PDF_TEMPLATE_VIEW'] }, loadComponent: () => import('./admin/pdf-designer.component').then(m => m.PdfDesignerComponent) },
+      { path: 'kra-submissions', title: 'KRA submissions · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['KRA_VIEW'] }, loadComponent: () => import('./admin/kra-submissions.component').then(m => m.KraSubmissionsComponent) },
+      { path: 'cdsl-uploads', title: 'CDSL uploads · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['DEPOSITORY_ORDERS_VIEW'] }, loadComponent: () => import('./admin/cdsl-uploads.component').then(m => m.CdslUploadsComponent) },
+      { path: 'depository-orders', title: 'Depository orders · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['DEPOSITORY_ORDERS_VIEW'] }, loadComponent: () => import('./admin/depository-orders.component').then(m => m.DepositoryOrdersComponent) },
+      { path: 'client-ids', title: 'Client IDs · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['CLIENT_ID_VIEW'] }, loadComponent: () => import('./admin/client-ids.component').then(m => m.ClientIdsComponent) },
+      { path: 'ai-assistant', title: 'AI assistant · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['ASSIST_VIEW'] }, loadComponent: () => import('./admin/assist-admin.component').then(m => m.AssistAdminComponent) },
+      { path: 'geo-access', title: 'Geo access · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['GEO_VIEW'] }, loadComponent: () => import('./admin/geo-access.component').then(m => m.GeoAccessComponent) },
+      { path: 'digio-billing', title: 'Digio billing · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['DIGIO_BILLING_VIEW'] }, loadComponent: () => import('./admin/digio-billing.component').then(m => m.DigioBillingComponent) },
+      { path: 'identity-exceptions', title: 'Identity exceptions · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['IDENTITY_VIEW'] }, loadComponent: () => import('./admin/identity.component').then(m => m.IdentityExceptionsComponent) },
+      { path: 'restricted-pans', title: 'Restricted PANs · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['RESTRICTED_PAN_VIEW', 'RESTRICTED_PAN_MANAGE'] }, loadComponent: () => import('./admin/restricted-pan.component').then(m => m.RestrictedPansComponent) },
+      { path: 'audit', title: 'Audit log · Doritech Ops', canActivate: [permissionGuard], data: { perms: ['AUDIT_VIEW'] }, loadComponent: () => import('./admin/admin-config.component').then(m => m.AuditComponent) },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];
